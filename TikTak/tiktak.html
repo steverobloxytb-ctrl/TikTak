@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTak Meme Hub =))</title>
+<link rel="icon" href="Skibidi_toilet_screenshot.png">
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: #111;
+  color: white;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: #1f1f1f;
+}
+
+input {
+  padding: 6px;
+  border-radius: 5px;
+  border: none;
+}
+
+button {
+  padding: 6px 10px;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 15px;
+  padding: 20px;
+}
+
+.card {
+  background: #222;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+video {
+  width: 100%;
+}
+
+.info {
+  padding: 10px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* ❤️ hiệu ứng tim */
+.heart {
+  position: absolute;
+  color: red;
+  font-size: 20px;
+  animation: fly 1s ease-out forwards;
+}
+
+@keyframes fly {
+  0% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-80px) scale(1.5);
+  }
+}
+
+.dark {
+  background: white;
+  color: black;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>🔥 TikTak Meme Hub =))</h2>
+  <input type="text" id="search" placeholder="Tìm meme...">
+  <button onclick="toggleMode()">🌙</button>
+</header>
+
+<div class="grid" id="memeList"></div>
+
+<script>
+
+// dữ liệu
+let memes = JSON.parse(localStorage.getItem("memes")) || [
+  {
+    title: "Dog Meme 1",
+    src: "https://res.cloudinary.com/dn1wpktgf/video/upload/v1776095942/Download_crpqgo.mp4",
+    tiktok: "https://www.tiktok.com/@duycheems2/video/7475011638811233544",
+    likes: 0
+  },
+  {
+    title: "Dog Meme 2",
+    src: "https://res.cloudinary.com/dn1wpktgf/video/upload/v1776097587/kartelgnomikov_no_watermark_hd_vx9vi9.mp4",
+    tiktok: "https://www.tiktok.com/@kartelgnomikov/video/7428651541722041608",
+    likes: 0
+  },
+  {
+    title: "Dog Meme 3",
+    src: "https://res.cloudinary.com/dn1wpktgf/video/upload/v1776097582/_hamster_dam__no_watermark_hd_jzc5hr.mp4",
+    tiktok: "https://www.tiktok.com/@realcr3zyz/video/7491957935258619144",
+    likes: 0
+  },
+  {
+    title: "Cat Meme",
+    src: "https://res.cloudinary.com/dn1wpktgf/video/upload/v1776097591/mewmeo062__no_watermark_f8tnz3.mp4",
+    tiktok: "https://www.tiktok.com/@james.deffener/video/7582487888797928722",
+    likes: 0
+  },
+  {
+    title: "Dog Meme Final",
+    src: "https://res.cloudinary.com/dn1wpktgf/video/upload/v1776097594/ngkimhu36_no_watermark_hd_bxgauu.mp4",
+    tiktok: "https://www.tiktok.com/@ngkimhu36/video/7456114821575085330",
+    likes: 0
+  }
+];
+
+// lưu
+function saveData() {
+  localStorage.setItem("memes", JSON.stringify(memes));
+}
+
+// render
+function renderMemes(list) {
+  let html = "";
+  list.forEach((meme, index) => {
+    html += `
+      <div class="card" id="card-${index}">
+        <video src="${meme.src}" controls></video>
+        <div class="info">
+          <h4>${meme.title}</h4>
+          <div class="actions">
+            <button type="button" onclick="likeMeme(${index}, event)">❤️ <span id="like-${index}">${meme.likes}</span></button>
+            <button type="button" onclick="openTikTok('${meme.tiktok}')">🔗</button>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  document.getElementById("memeList").innerHTML = html;
+}
+
+// ❤️ like mượt + tim bay
+function likeMeme(i, e) {
+  memes[i].likes++;
+  saveData();
+
+  // update số không render lại toàn bộ
+  document.getElementById("like-" + i).innerText = memes[i].likes;
+
+  // tạo tim bay
+  const card = document.getElementById("card-" + i);
+  for (let j = 0; j < 5; j++) {
+    let heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerText = "❤️";
+
+    heart.style.left = Math.random() * 80 + "%";
+    heart.style.bottom = "20px";
+
+    card.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 1000);
+  }
+}
+
+// mở TikTok
+function openTikTok(link) {
+  window.open(link, "_blank");
+}
+
+// search
+document.getElementById("search").addEventListener("input", function(e) {
+  let keyword = e.target.value.toLowerCase();
+  let filtered = memes.filter(m => m.title.toLowerCase().includes(keyword));
+  renderMemes(filtered);
+});
+
+// dark mode
+function toggleMode() {
+  document.body.classList.toggle("dark");
+}
+
+// load
+renderMemes(memes);
+
+</script>
+
+</body>
+</html>
